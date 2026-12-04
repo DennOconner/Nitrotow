@@ -4,9 +4,9 @@
 #include <dlfcn.h>
 #include <time.h>
 #include <stdint.h>
-#include <mod/amlmod.h>   // header AML asli, taruh di jni/mod/
+#include <mod/amlmod.h>   // header AML asli (di-clone oleh workflow)
 
-MYMODCFG(com.tow.nitrosplit, TowNitroSplit, 1.0.0, tow)
+MYMOD(com.tow.nitrosplit, TowNitroSplit, 1.0, tow)
 
 #define TAG "TowNitroSplit"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
@@ -45,14 +45,14 @@ static bool Hook_GetNitroFired(void* self) {
 }
 
 static void* Sym(void* h, const char* name) {
-    void* p = dlsym(h, name);
+    void* p = (void*)aml->GetSym(h, name);
     LOGI("%s -> %p", name, p);
     return p;
 }
 
-extern "C" void OnModLoad() {
-    void* h = dlopen("libGTASA.so", RTLD_NOW);
-    if (!h) { LOGE("libGTASA.so tidak bisa dibuka"); return; }
+ON_MOD_LOAD() {
+    void* h = aml->GetLibHandle("libGTASA.so");
+    if (!h) { LOGE("libGTASA.so tidak ditemukan"); return; }
 
     g_FindPlayerVehicle = (FindPlayerVehicle_t)Sym(h, "_Z17FindPlayerVehicleib");
     g_GetHorn           = (PadGetHorn_t)Sym(h, "_ZN4CPad7GetHornEb");

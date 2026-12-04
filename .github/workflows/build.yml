@@ -19,6 +19,18 @@ jobs:
           ndk-version: r25c
           add-to-path: true
 
+      - name: Fetch AML headers
+        run: |
+          git clone --depth 1 https://github.com/RusJJ/AndroidModLoader "$RUNNER_TEMP/aml-src"
+          H=$(find "$RUNNER_TEMP/aml-src" -name amlmod.h | head -n 1)
+          if [ -z "$H" ]; then
+            echo "amlmod.h tidak ketemu. Isi repo AML:"
+            find "$RUNNER_TEMP/aml-src" -maxdepth 3 | head -50
+            exit 1
+          fi
+          echo "amlmod.h: $H"
+          echo "AML_INC=$(dirname "$(dirname "$H")")" >> $GITHUB_ENV
+
       - name: Build with ndk-build
         run: |
           ANDROID_MK=$(find . -name Android.mk -path '*/jni/*' | head -n 1)

@@ -1,6 +1,27 @@
+name: Build AML armeabi-v7a
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r25c
+          add-to-path: true
+
       - name: Build with ndk-build
         run: |
-          ANDROID_MK=$(find . -path ./node_modules -prune -o -name Android.mk -path '*/jni/*' -print | head -n 1)
+          ANDROID_MK=$(find . -name Android.mk -path '*/jni/*' | head -n 1)
           if [ -z "$ANDROID_MK" ]; then
             echo "Android.mk tidak ketemu. Isi repo:"
             find . -not -path './.git/*' | head -50

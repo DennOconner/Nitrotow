@@ -1,4 +1,4 @@
-name: Build AML armeabi-v7a
+name: Build AML arm64-v8a
 
 on:
   push:
@@ -24,30 +24,26 @@ jobs:
           git clone --depth 1 https://github.com/RusJJ/AndroidModLoader "$RUNNER_TEMP/aml-src"
           H=$(find "$RUNNER_TEMP/aml-src" -name amlmod.h | head -n 1)
           if [ -z "$H" ]; then
-            echo "amlmod.h tidak ketemu. Isi repo AML:"
-            find "$RUNNER_TEMP/aml-src" -maxdepth 3 | head -50
+            echo "amlmod.h tidak ketemu"
             exit 1
           fi
-          echo "amlmod.h: $H"
           echo "AML_INC=$(dirname "$(dirname "$H")")" >> $GITHUB_ENV
 
       - name: Build with ndk-build
         run: |
           ANDROID_MK=$(find . -name Android.mk -path '*/jni/*' | head -n 1)
           if [ -z "$ANDROID_MK" ]; then
-            echo "Android.mk tidak ketemu. Isi repo:"
-            find . -not -path './.git/*' | head -50
+            echo "Android.mk tidak ketemu"
             exit 1
           fi
           PROJECT_DIR=$(dirname "$(dirname "$ANDROID_MK")")
-          echo "Project dir: $PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
           cd "$PROJECT_DIR"
-          ndk-build APP_ABI=armeabi-v7a -j$(nproc)
+          ndk-build APP_ABI=arm64-v8a -j$(nproc)
 
       - name: Upload built .so artifact
         uses: actions/upload-artifact@v4
         with:
-          name: libtow_nitro_split-armeabi-v7a
-          path: ${{ env.PROJECT_DIR }}/libs/armeabi-v7a/libtow_nitro_split.so
+          name: libtow_nitro_split-arm64-v8a
+          path: ${{ env.PROJECT_DIR }}/libs/arm64-v8a/libtow_nitro_split.so
           if-no-files-found: error

@@ -8,6 +8,7 @@
 #include <string.h>
 #include <signal.h>
 #include <ucontext.h>
+#include <unistd.h>
 #include <mod/amlmod.h>
 
 MYMOD(com.tow.nitrosplit, TowNitroSplit, 1.0, tow)
@@ -67,7 +68,7 @@ static void* Sym(void* h, const char* name) {
 static bool Flag(const char* name) {   // file penanda di folder files game
     char p[600];
     snprintf(p, sizeof(p), "%s/%s", aml->GetAndroidDataPath(), name);
-    return aml->FileExists(p);
+    return access(p, F_OK) == 0;   // libc, tanpa memanggil AML
 }
 
 ON_MOD_LOAD() {

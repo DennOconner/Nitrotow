@@ -87,13 +87,22 @@ ON_MOD_LOAD() {
         return;
     }
 
-    if (Flag("tn_skip_tow")) Log("tn_skip_tow ada: hook TowTruckControl dilewati");
-    else Log("Hook TowTruckControl=%d",
-             aml->Hook(tow, (void*)Hook_TowTruckControl, (void**)&Orig_TowTruckControl));
+    Log("Cek penanda...");
+    bool skipTow = Flag("tn_skip_tow");
+    bool skipNitro = Flag("tn_skip_nitro");
+    Log("skipTow=%d skipNitro=%d", skipTow, skipNitro);
 
-    if (Flag("tn_skip_nitro")) Log("tn_skip_nitro ada: hook GetNitroFired dilewati");
-    else Log("Hook GetNitroFired=%d",
-             aml->Hook(nitro, (void*)Hook_GetNitroFired, (void**)&Orig_GetNitroFired));
+    if (!skipTow) {
+        Log("Memasang hook TowTruckControl...");
+        bool ok = aml->Hook(tow, (void*)Hook_TowTruckControl, (void**)&Orig_TowTruckControl);
+        Log("Hook TowTruckControl=%d orig=%p", ok, (void*)Orig_TowTruckControl);
+    }
+    if (!skipNitro) {
+        Log("Memasang hook GetNitroFired...");
+        bool ok = aml->Hook(nitro, (void*)Hook_GetNitroFired, (void**)&Orig_GetNitroFired);
+        Log("Hook GetNitroFired=%d orig=%p", ok, (void*)Orig_GetNitroFired);
+    }
+    Log("OnModLoad selesai");
 }
 
 ON_GAME_CRASH() {
